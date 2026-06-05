@@ -3,472 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="题力：同样的内容，不同的爆法。为小红书、抖音、快手、视频号生成更适配平台调性的好标题。" />
-  <title>题力｜视频标题生成器 Skill</title>
+  <meta name="description" content="题力：同样的内容，不同的爆法。打开网页即可上传脚本、文档或视频素材，为小红书、抖音、快手、视频号生成平台化标题。" />
+  <title>题力｜网页版标题生成器</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.7.2/mammoth.browser.min.js"></script>
   <style>
-    :root {
-      --bg: #f6f0e7;
-      --ink: #111827;
-      --muted: #667085;
-      --line: rgba(17, 24, 39, 0.1);
-      --card: rgba(255, 255, 255, 0.78);
-      --purple: #4c1d95;
-      --purple-2: #6d28d9;
-      --blue: #1d4ed8;
-      --hot: #f43f5e;
-      --orange: #f59e0b;
-      --shadow: 0 30px 90px rgba(17, 24, 39, 0.14);
-      --max: 1180px;
-      --radius: 28px;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      color: var(--ink);
-      line-height: 1.65;
-      background:
-        radial-gradient(circle at 4% 8%, rgba(244, 63, 94, .16), transparent 25%),
-        radial-gradient(circle at 88% 2%, rgba(76, 29, 149, .18), transparent 28%),
-        radial-gradient(circle at 52% 92%, rgba(245, 158, 11, .16), transparent 32%),
-        var(--bg);
-    }
-    a { color: inherit; text-decoration: none; }
-    .page { overflow: hidden; }
-
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid var(--line);
-      background: rgba(246, 240, 231, .78);
-      backdrop-filter: blur(18px);
-    }
-    .nav-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 18px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: -.03em; }
-    .logo {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #111827, var(--purple-2));
-      box-shadow: 0 16px 35px rgba(76, 29, 149, .28);
-    }
-    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; margin-top: -3px; }
-    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; font-weight: 700; }
-    .nav-links a:hover { color: var(--ink); }
-
-    .hero {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 112px 28px 86px;
-      display: grid;
-      grid-template-columns: 1.04fr .96fr;
-      gap: 72px;
-      align-items: center;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
-      padding: 9px 14px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .72);
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .eyebrow::before {
-      content: "";
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 6px rgba(34, 197, 94, .12);
-    }
-    h1 {
-      margin: 0;
-      max-width: 760px;
-      font-size: clamp(48px, 7vw, 88px);
-      line-height: .96;
-      letter-spacing: -.075em;
-    }
-    .highlight {
-      display: inline-block;
-      padding: 0 .08em .04em;
-      color: #fff;
-      border-radius: .18em;
-      background: linear-gradient(135deg, #111827, #4c1d95 48%, #1d4ed8);
-      box-shadow: 0 20px 45px rgba(76, 29, 149, .24);
-      transform: rotate(-1deg);
-    }
-    .slogan {
-      margin: 26px 0 18px;
-      font-size: clamp(22px, 2.8vw, 34px);
-      line-height: 1.22;
-      letter-spacing: -.04em;
-      font-weight: 900;
-      color: var(--purple);
-    }
-    .hero-copy {
-      max-width: 640px;
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 18px;
-    }
-    .platform-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 0 0 34px;
-    }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .78);
-      border: 1px solid var(--line);
-      color: #344054;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 10px 24px rgba(17, 24, 39, .05);
-    }
-    .tag i { font-style: normal; }
-
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 36px; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 50px;
-      border-radius: 999px;
-      font-weight: 900;
-      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary {
-      padding: 16px 28px;
-      color: #fff;
-      background: linear-gradient(135deg, var(--purple), var(--blue));
-      box-shadow: 0 22px 48px rgba(76, 29, 149, .3);
-      font-size: 16px;
-    }
-    .btn-secondary {
-      padding: 14px 20px;
-      color: var(--purple);
-      border: 1px solid rgba(76, 29, 149, .22);
-      background: rgba(255, 255, 255, .5);
-      font-size: 15px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      max-width: 660px;
-    }
-    .stat {
-      min-height: 116px;
-      padding: 18px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, .72);
-      border: 1px solid var(--line);
-      box-shadow: 0 18px 45px rgba(17, 24, 39, .06);
-    }
-    .stat-icon {
-      width: 36px;
-      height: 36px;
-      margin-bottom: 10px;
-      display: grid;
-      place-items: center;
-      border-radius: 14px;
-      color: #fff;
-      background: linear-gradient(135deg, var(--purple), var(--blue));
-      font-size: 18px;
-    }
-    .stat strong { display: block; font-size: 22px; line-height: 1.15; letter-spacing: -.03em; }
-    .stat span { color: var(--muted); font-size: 13px; font-weight: 700; }
-
-    .demo-card {
-      position: relative;
-      padding: 18px;
-      border-radius: 36px;
-      background: rgba(17, 24, 39, .92);
-      box-shadow: var(--shadow);
-      transform: translateY(8px);
-    }
-    .demo-card::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 37px;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(124,58,237,.6), rgba(29,78,216,.5));
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-    .demo-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 16px; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 800; }
-    .lights { display: flex; gap: 8px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; }
-    .dot:nth-child(2) { background: #f59e0b; }
-    .dot:nth-child(3) { background: #22c55e; }
-    .chat { display: grid; gap: 16px; }
-    .msg { padding: 18px 20px; border-radius: 22px; font-size: 16px; line-height: 1.55; }
-    .msg.user { margin-left: 64px; color: #fff; background: linear-gradient(135deg, #4c1d95, #1d4ed8); border-bottom-right-radius: 8px; }
-    .msg.bot { margin-right: 48px; color: #111827; background: #fff; border-bottom-left-radius: 8px; }
-    .choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .choice { padding: 8px 10px; border-radius: 999px; color: #4c1d95; background: #f3e8ff; font-size: 13px; font-weight: 900; }
-    .result-box {
-      margin-top: 4px;
-      padding: 20px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
-      border: 1px solid rgba(255,255,255,.12);
-      color: #fff;
-    }
-    .result-box b { display: block; margin-bottom: 8px; color: #fef3c7; }
-    .result-box p { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 900; letter-spacing: -.03em; }
-
-    .section { max-width: var(--max); margin: 0 auto; padding: 78px 28px; }
-    .section-head { max-width: 760px; margin-bottom: 34px; }
-    .kicker { margin-bottom: 10px; color: var(--purple); font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
-    h2 { margin: 0 0 14px; font-size: clamp(32px, 4.5vw, 54px); line-height: 1.08; letter-spacing: -.055em; }
-    .section-head p { margin: 0; color: var(--muted); font-size: 17px; }
-
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-    .feature {
-      padding: 28px;
-      border-radius: var(--radius);
-      background: rgba(255,255,255,.74);
-      border: 1px solid var(--line);
-      box-shadow: 0 20px 55px rgba(17, 24, 39, .06);
-    }
-    .icon {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 18px;
-      border-radius: 18px;
-      color: #fff;
-      background: linear-gradient(135deg, var(--purple), var(--blue));
-      font-size: 22px;
-    }
-    .feature h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.025em; }
-    .feature p { margin: 0; color: var(--muted); font-size: 15px; }
-
-    .platforms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-    .platform {
-      min-height: 190px;
-      position: relative;
-      overflow: hidden;
-      padding: 24px;
-      border-radius: 28px;
-      color: #fff;
-      box-shadow: 0 26px 60px rgba(17, 24, 39, .14);
-    }
-    .platform::after { content: ""; position: absolute; right: -42px; bottom: -42px; width: 135px; height: 135px; border-radius: 50%; background: rgba(255,255,255,.16); }
-    .platform .mini { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; margin-bottom: 18px; border-radius: 16px; background: rgba(255,255,255,.18); font-size: 22px; }
-    .platform h3 { position: relative; margin: 0 0 8px; font-size: 24px; letter-spacing: -.03em; }
-    .platform p { position: relative; margin: 0; opacity: .9; font-size: 14px; }
-    .red { background: linear-gradient(135deg, #e11d48, #fb7185); }
-    .black { background: linear-gradient(135deg, #020617, #334155); }
-    .orange { background: linear-gradient(135deg, #ea580c, #f59e0b); }
-    .blue { background: linear-gradient(135deg, #1d4ed8, #6d28d9); }
-
-    .workflow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
-    .step { padding: 24px 20px; border-radius: 24px; background: rgba(255,255,255,.74); border: 1px solid var(--line); }
-    .step::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; border-radius: 14px; color: #fff; background: linear-gradient(135deg, var(--purple), var(--blue)); font-weight: 900; }
-    .step h3 { margin: 0 0 7px; font-size: 17px; }
-    .step p { margin: 0; color: var(--muted); font-size: 14px; }
-
-    .code-card { border-radius: 30px; overflow: hidden; color: #e5e7eb; background: #0f172a; box-shadow: var(--shadow); }
-    .code-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 22px; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; font-weight: 800; }
-    pre { margin: 0; padding: 26px; overflow-x: auto; font-size: 14px; line-height: 1.7; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-
-    .cta { margin: 74px 28px 92px; }
-    .cta-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 52px;
-      border-radius: 38px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 28px;
-      align-items: center;
-      color: #fff;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(96, 165, 250, .25), transparent 30%),
-        linear-gradient(135deg, #111827, #312e81 55%, #4c1d95);
-      box-shadow: var(--shadow);
-    }
-    .cta h2 { margin-bottom: 10px; }
-    .cta p { margin: 0; color: rgba(255,255,255,.76); max-width: 760px; }
-    footer { padding: 30px 28px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); font-size: 14px; }
-
-    @media (max-width: 960px) {
-      .hero { grid-template-columns: 1fr; padding-top: 72px; gap: 52px; }
-      .grid, .platforms, .workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cta-inner { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .nav-links { display: none; }
-      .nav-inner, .hero, .section { padding-left: 18px; padding-right: 18px; }
-      .hero { padding-top: 58px; padding-bottom: 56px; }
-      h1 { font-size: clamp(44px, 14vw, 64px); }
-      .hero-copy { font-size: 16px; }
-      .hero-actions, .btn { width: 100%; }
-      .stats, .grid, .platforms, .workflow { grid-template-columns: 1fr; }
-      .msg.user, .msg.bot { margin-left: 0; margin-right: 0; }
-      .cta { margin-left: 18px; margin-right: 18px; }
-      .cta-inner { padding: 34px 24px; }
-    }
+    :root{--bg:#f6f0e7;--ink:#111827;--muted:#667085;--line:rgba(17,24,39,.1);--card:rgba(255,255,255,.78);--purple:#4c1d95;--blue:#1d4ed8;--hot:#f43f5e;--orange:#f59e0b;--green:#16a34a;--shadow:0 30px 90px rgba(17,24,39,.14);--max:1220px;--radius:28px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.65;background:radial-gradient(circle at 4% 8%,rgba(244,63,94,.16),transparent 25%),radial-gradient(circle at 88% 2%,rgba(76,29,149,.18),transparent 28%),radial-gradient(circle at 52% 92%,rgba(245,158,11,.16),transparent 32%),var(--bg)}button,input,textarea,select{font:inherit}button{border:0;cursor:pointer}a{color:inherit;text-decoration:none}.page{overflow:hidden}.nav{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(246,240,231,.78);backdrop-filter:blur(18px)}.nav-inner{max-width:var(--max);margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.03em}.logo{width:42px;height:42px;display:grid;place-items:center;color:#fff;border-radius:16px;background:linear-gradient(135deg,#111827,#6d28d9);box-shadow:0 16px 35px rgba(76,29,149,.28)}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:0;margin-top:-3px}.nav-actions{display:flex;gap:10px;align-items:center}.ghost-link{padding:10px 14px;border:1px solid rgba(76,29,149,.18);border-radius:999px;background:rgba(255,255,255,.55);color:var(--purple);font-size:14px;font-weight:900}.hero{max-width:var(--max);margin:0 auto;padding:66px 24px 34px;display:grid;grid-template-columns:.9fr 1.1fr;gap:42px;align-items:start}.eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.72);color:var(--muted);font-size:14px;font-weight:900}.eyebrow:before{content:"";width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.12)}h1{margin:0;max-width:640px;font-size:clamp(38px,4.8vw,64px);line-height:1.02;letter-spacing:-.065em}.highlight{display:inline-block;padding:0 .08em .04em;color:#fff;border-radius:.18em;background:linear-gradient(135deg,#111827,#4c1d95 48%,#1d4ed8);box-shadow:0 18px 38px rgba(76,29,149,.22);transform:rotate(-1deg)}.slogan{margin:22px 0 14px;font-size:clamp(21px,2.5vw,31px);line-height:1.2;letter-spacing:-.04em;font-weight:900;color:var(--purple)}.hero-copy{max-width:620px;margin:0 0 26px;color:var(--muted);font-size:18px}.platform-tags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}.tag{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid var(--line);color:#344054;font-size:14px;font-weight:900;box-shadow:0 10px 24px rgba(17,24,39,.05)}.note{padding:16px 18px;border-radius:22px;background:rgba(255,255,255,.62);border:1px solid var(--line);color:var(--muted);font-size:14px}.app{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.8);border-radius:34px;box-shadow:var(--shadow);backdrop-filter:blur(20px);overflow:hidden}.app-head{padding:22px 24px;color:#fff;background:radial-gradient(circle at 88% 0,rgba(96,165,250,.3),transparent 34%),linear-gradient(135deg,#111827,#312e81 55%,#4c1d95);display:flex;justify-content:space-between;gap:18px;align-items:center}.app-head h2{margin:0;font-size:24px;letter-spacing:-.04em}.app-head p{margin:3px 0 0;color:rgba(255,255,255,.72);font-size:14px}.pill{padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;font-weight:900;color:#fef3c7}.app-body{padding:24px;display:grid;gap:20px}.field label,.group-title{display:block;margin-bottom:10px;font-size:14px;font-weight:900;color:#344054}.upload-box{position:relative;padding:18px;border-radius:22px;border:1.5px dashed rgba(76,29,149,.28);background:#fbfaff;display:grid;gap:10px}.upload-box.drag{border-color:var(--purple);background:#f3e8ff}.upload-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:950}.upload-title span{color:var(--purple)}.upload-help{margin:0;color:var(--muted);font-size:13px}.file-input{position:absolute;inset:0;opacity:0;cursor:pointer}.upload-status{display:none;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);color:#475467;font-size:13px}.upload-status.show{display:block}.textarea-wrap{position:relative}textarea{width:100%;min-height:178px;resize:vertical;padding:18px;border-radius:22px;border:1px solid var(--line);outline:none;background:#fff;color:var(--ink);box-shadow:inset 0 1px 0 rgba(17,24,39,.03)}textarea:focus,input:focus,select:focus{border-color:rgba(76,29,149,.38);box-shadow:0 0 0 4px rgba(76,29,149,.09)}.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.tool-btn{padding:9px 12px;border-radius:999px;background:#f3e8ff;color:var(--purple);font-size:13px;font-weight:900}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.chips{display:flex;flex-wrap:wrap;gap:10px;max-height:160px;overflow:auto;padding-right:2px}.chip{position:relative}.chip input{position:absolute;opacity:0;pointer-events:none}.chip span{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#475467;font-size:14px;font-weight:900;transition:.16s}.chip input:checked+span{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--purple),var(--blue));box-shadow:0 14px 26px rgba(76,29,149,.2)}.custom-aud{margin-top:10px;display:flex;gap:8px}.custom-aud input{flex:1;height:44px;border-radius:999px;border:1px solid var(--line);padding:0 14px;outline:none;background:#fff}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}select,input[type="number"]{width:100%;height:48px;border-radius:16px;border:1px solid var(--line);padding:0 14px;background:#fff;color:var(--ink);outline:none;font-weight:800}.primary-btn{width:100%;min-height:58px;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--blue));box-shadow:0 22px 48px rgba(76,29,149,.3);font-size:17px;font-weight:950}.primary-btn:hover{transform:translateY(-1px)}.output{max-width:var(--max);margin:0 auto;padding:26px 24px 82px}.output-shell{display:none;border-radius:34px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.84);box-shadow:var(--shadow);overflow:hidden}.output-shell.show{display:block}.output-head{padding:24px;display:flex;justify-content:space-between;gap:18px;align-items:center;border-bottom:1px solid var(--line)}.output-head h2{margin:0;font-size:30px;letter-spacing:-.05em}.output-head p{margin:4px 0 0;color:var(--muted)}.output-actions{display:flex;gap:10px}.mini-btn{padding:10px 14px;border-radius:999px;background:#111827;color:#fff;font-size:13px;font-weight:900}.mini-btn.light{background:#f3e8ff;color:var(--purple)}.insight{margin:22px 24px 0;padding:18px 20px;border-radius:22px;background:#f8fafc;border:1px solid var(--line);color:#475467}.insight b{color:var(--ink)}.results{padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:20px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 45px rgba(17,24,39,.06)}.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.platform-badge{padding:7px 10px;border-radius:999px;background:#f3e8ff;color:var(--purple);font-size:12px;font-weight:950}.score{color:var(--green);font-size:12px;font-weight:950}.title-text{margin:0 0 12px;font-size:20px;line-height:1.38;font-weight:950;letter-spacing:-.03em}.reason{margin:0;color:var(--muted);font-size:14px}.copy-btn{margin-top:16px;padding:9px 12px;border-radius:999px;background:#f8fafc;color:#344054;border:1px solid var(--line);font-size:13px;font-weight:900}.sections{max-width:var(--max);margin:0 auto;padding:0 24px 80px}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.feature{padding:24px;border-radius:26px;background:rgba(255,255,255,.68);border:1px solid var(--line)}.feature h3{margin:0 0 8px;font-size:20px}.feature p{margin:0;color:var(--muted);font-size:15px}footer{text-align:center;padding:28px;color:var(--muted);border-top:1px solid var(--line);font-size:14px}@media(max-width:980px){.hero{grid-template-columns:1fr;padding-top:56px}.results,.feature-grid{grid-template-columns:1fr}.grid-2,.controls{grid-template-columns:1fr}.output-head{align-items:flex-start;flex-direction:column}}@media(max-width:640px){.nav-actions{display:none}.nav-inner,.hero,.output,.sections{padding-left:18px;padding-right:18px}.hero{gap:28px}h1{font-size:clamp(36px,11vw,52px)}.app-body,.output-head,.results{padding:18px}.app-head{align-items:flex-start;flex-direction:column}.output-actions{width:100%;flex-wrap:wrap}.mini-btn{flex:1}.tag{font-size:13px}.note{font-size:13px}.chips{max-height:none}.custom-aud{flex-direction:column}}
   </style>
 </head>
 <body>
   <div class="page">
-    <nav class="nav">
-      <div class="nav-inner">
-        <a class="brand" href="#top" aria-label="题力首页">
-          <span class="logo">题</span>
-          <span>题力<small>同样的内容，不同的爆法</small></span>
-        </a>
-        <div class="nav-links" aria-label="页面导航">
-          <a href="#features">功能</a>
-          <a href="#platforms">平台</a>
-          <a href="#workflow">流程</a>
-          <a href="#install">安装</a>
-        </div>
-      </div>
-    </nav>
-
+    <nav class="nav"><div class="nav-inner"><a class="brand" href="#top" aria-label="题力首页"><span class="logo">题</span><span>题力<small>同样的内容，不同的爆法</small></span></a><div class="nav-actions"><a class="ghost-link" href="#generator">开始生成</a><a class="ghost-link" href="https://github.com/Tangyidan-byte/video-title-generator-skill" target="_blank" rel="noopener noreferrer">GitHub</a></div></div></nav>
     <main id="top">
       <section class="hero">
-        <div>
-          <div class="eyebrow">Knot Skill · 视频标题生成器</div>
-          <h1>让好标题适配<span class="highlight">每个平台</span></h1>
-          <div class="slogan">同样的内容，不同的爆法</div>
-          <p class="hero-copy">题力会先用选项式对话明确平台、人群、目标和风格，再生成可发布、可筛选、可 A/B 测试的标题方案。</p>
-          <div class="platform-tags" aria-label="支持平台">
-            <span class="tag"><i>📕</i>小红书</span>
-            <span class="tag"><i>🎬</i>抖音</span>
-            <span class="tag"><i>🔥</i>快手</span>
-            <span class="tag"><i>💬</i>视频号</span>
+        <div><div class="eyebrow">网页版 · 无需安装 Skill</div><h1>让每个平台都有<span class="highlight">好标题</span></h1><div class="slogan">同样的内容，不同的爆法</div><p class="hero-copy">打开网页即可交互：上传脚本、字幕、文档或视频素材，也可以直接粘贴 idea / 大纲 / 初稿，选择平台、人群和风格，题力会生成一组可直接发布的标题。</p><div class="platform-tags" aria-label="支持平台"><span class="tag">📕 小红书</span><span class="tag">🎬 抖音</span><span class="tag">🔥 快手</span><span class="tag">💬 视频号</span></div><div class="note">说明：文本、字幕、Markdown、JSON、CSV 可直接读取；PDF/DOCX 会尝试在浏览器端解析；视频可读取文件名、大小、时长等基础信息。若要识别视频里的语音和画面，需要后续接入转写/多模态模型。</div></div>
+        <section class="app" id="generator" aria-label="题力标题生成器">
+          <div class="app-head"><div><h2>标题生成器</h2><p>上传或粘贴内容 → 选择选项 → 一键生成</p></div><span class="pill">浏览器本地运行</span></div>
+          <div class="app-body">
+            <div class="field"><label for="fileInput">1. 上传脚本 / 文档 / 字幕 / 视频</label><div class="upload-box" id="uploadBox"><div class="upload-title"><span>拖拽文件到这里，或点击上传</span><strong>＋ 上传</strong></div><p class="upload-help">支持 TXT / MD / SRT / VTT / CSV / JSON / PDF / DOCX / MP4 / MOV / M4V / WEBM 等。文本类会自动填入下方输入框。</p><input class="file-input" id="fileInput" type="file" accept=".txt,.md,.markdown,.srt,.vtt,.csv,.json,.pdf,.docx,.mp4,.mov,.m4v,.webm,.avi,.mkv,video/*,text/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><div class="upload-status" id="uploadStatus"></div></div>
+            <div class="field"><label for="content">2. 粘贴或编辑你的内容 / idea / 脚本</label><div class="textarea-wrap"><textarea id="content" placeholder="例如：我想做一期视频，讨论年轻人为什么不再买账成功人士的就业焦虑说教……"></textarea></div><div class="tools"><button class="tool-btn" id="sampleBtn" type="button">填入示例</button><button class="tool-btn" id="clearBtn" type="button">清空</button></div></div>
+            <div class="grid-2"><div><div class="group-title">3. 选择发布平台，可多选</div><div class="chips" id="platforms"><label class="chip"><input type="checkbox" value="小红书" checked><span>📕 小红书</span></label><label class="chip"><input type="checkbox" value="抖音" checked><span>🎬 抖音</span></label><label class="chip"><input type="checkbox" value="快手"><span>🔥 快手</span></label><label class="chip"><input type="checkbox" value="视频号"><span>💬 视频号</span></label></div></div><div><div class="group-title">4. 选择目标人群</div><div class="chips" id="audiences"><label class="chip"><input name="aud" type="radio" value="大学生/年轻人" checked><span>大学生/年轻人</span></label><label class="chip"><input name="aud" type="radio" value="职场新人"><span>职场新人</span></label><label class="chip"><input name="aud" type="radio" value="职场中层"><span>职场中层</span></label><label class="chip"><input name="aud" type="radio" value="创业者/老板"><span>创业者/老板</span></label><label class="chip"><input name="aud" type="radio" value="内容创作者"><span>内容创作者</span></label><label class="chip"><input name="aud" type="radio" value="自媒体运营"><span>自媒体运营</span></label><label class="chip"><input name="aud" type="radio" value="品牌/市场人"><span>品牌/市场人</span></label><label class="chip"><input name="aud" type="radio" value="宝妈/家庭人群"><span>宝妈/家庭</span></label><label class="chip"><input name="aud" type="radio" value="学生家长"><span>学生家长</span></label><label class="chip"><input name="aud" type="radio" value="知识付费用户"><span>知识付费用户</span></label><label class="chip"><input name="aud" type="radio" value="泛人群"><span>泛人群</span></label></div><div class="custom-aud"><input id="customAudience" type="text" placeholder="或输入自定义人群，如：考研党 / 产品经理 / 新手妈妈"><button class="tool-btn" id="applyAudienceBtn" type="button">使用</button></div></div></div>
+            <div class="controls"><div><label class="group-title" for="tone">标题风格</label><select id="tone"><option>犀利观点型</option><option>共鸣吐槽型</option><option>理性分析型</option><option>干货避坑型</option><option>悬念反转型</option></select></div><div><label class="group-title" for="goal">传播目标</label><select id="goal"><option>提升点击</option><option>引发评论</option><option>适合转发</option><option>建立信任</option><option>收藏复看</option></select></div><div><label class="group-title" for="count">每个平台数量</label><input id="count" type="number" min="3" max="10" value="6"></div></div>
+            <button class="primary-btn" id="generateBtn" type="button">生成标题 →</button>
           </div>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#install">立即安装 →</a>
-            <a class="btn btn-secondary" href="https://github.com/Tangyidan-byte/video-title-generator-skill" target="_blank" rel="noopener noreferrer">查看 GitHub</a>
-          </div>
-          <div class="stats" aria-label="核心能力">
-            <div class="stat"><div class="stat-icon">▦</div><strong>4+ 平台</strong><span>按平台调性生成标题</span></div>
-            <div class="stat"><div class="stat-icon">💬</div><strong>多轮对话</strong><span>用选项快速收敛需求</span></div>
-            <div class="stat"><div class="stat-icon">A/B</div><strong>测试分组</strong><span>多方向标题对比验证</span></div>
-          </div>
-        </div>
-
-        <div class="demo-card" aria-label="题力对话演示">
-          <div class="demo-top">
-            <div class="lights"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-            <span>题力 Demo</span>
-          </div>
-          <div class="chat">
-            <div class="msg user">给这段脚本起标题。</div>
-            <div class="msg bot">先选发布平台：<div class="choice-row"><span class="choice">小红书</span><span class="choice">抖音</span><span class="choice">视频号</span></div></div>
-            <div class="msg user">抖音 + 大学生 + 犀利一点。</div>
-            <div class="result-box"><b>推荐标题</b><p>学生想听解法，不是听成功人士说教</p></div>
-          </div>
-        </div>
+        </section>
       </section>
-
-      <section class="section" id="features">
-        <div class="section-head">
-          <div class="kicker">Features</div>
-          <h2>不只是取标题，而是标题策划工作流</h2>
-          <p>题力先拆解内容，再收敛需求，最后按平台、人群和传播目标生成不同爆法。</p>
-        </div>
-        <div class="grid">
-          <article class="feature"><div class="icon">💬</div><h3>选项式多轮对话</h3><p>平台、人群、目标不清楚时，先给编号选项，让用户快速选择。</p></article>
-          <article class="feature"><div class="icon">🎯</div><h3>人群定向标题</h3><p>同一内容面向大学生、职场人、管理者、创作者时，标题钩子完全不同。</p></article>
-          <article class="feature"><div class="icon">🧪</div><h3>A/B 测试分组</h3><p>输出高冲突、共鸣、观点、理性分析等标题组，方便真实发布测试。</p></article>
-        </div>
-      </section>
-
-      <section class="section" id="platforms">
-        <div class="section-head">
-          <div class="kicker">Platforms</div>
-          <h2>不同平台，不同爆法</h2>
-          <p>同一个内容点，在不同平台需要不同语言、不同钩子和不同情绪强度。</p>
-        </div>
-        <div class="platforms">
-          <div class="platform red"><div class="mini">📕</div><h3>小红书</h3><p>真实体验、建议收藏、避坑、种草、个人感。</p></div>
-          <div class="platform black"><div class="mini">🎬</div><h3>抖音</h3><p>强钩子、强冲突、短平快、停留理由。</p></div>
-          <div class="platform orange"><div class="mini">🔥</div><h3>快手</h3><p>真实接地气、过来人经验、信任感。</p></div>
-          <div class="platform blue"><div class="mini">💬</div><h3>视频号</h3><p>专业克制、观点洞察、适合转发讨论。</p></div>
-        </div>
-      </section>
-
-      <section class="section" id="workflow">
-        <div class="section-head">
-          <div class="kicker">Workflow</div>
-          <h2>从内容到标题的 5 步</h2>
-          <p>让 AI 像标题策划顾问一样先判断方向，再开始批量生成。</p>
-        </div>
-        <div class="workflow">
-          <div class="step"><h3>识别材料</h3><p>读取 idea、脚本、文章、大纲或视频初稿。</p></div>
-          <div class="step"><h3>提炼资产</h3><p>抽取主题、卖点、情绪钩子和事实边界。</p></div>
-          <div class="step"><h3>明确需求</h3><p>通过选项确认平台、人群、目标和风格。</p></div>
-          <div class="step"><h3>生成标题</h3><p>按平台和人群输出多组候选标题。</p></div>
-          <div class="step"><h3>筛选迭代</h3><p>推荐最优标题，并继续给出改写选项。</p></div>
-        </div>
-      </section>
-
-      <section class="section" id="install">
-        <div class="section-head">
-          <div class="kicker">Install</div>
-          <h2>安装到 Knot Agent</h2>
-          <p>将仓库内容放到 Agent 的 skills 目录，即可在对话中触发使用。</p>
-        </div>
-        <div class="code-card">
-          <div class="code-head"><span>Terminal</span><span>GitHub Pages / 静态部署兼容</span></div>
-          <pre><code>git clone https://github.com/Tangyidan-byte/video-title-generator-skill.git .agent/skills/video-title-generator
-
-# 使用示例
-# 使用题力，帮我给这段视频脚本生成小红书标题。
-# 帮我根据这篇文章生成适合抖音和视频号的标题。</code></pre>
-        </div>
-      </section>
-
-      <section class="cta" aria-label="行动召唤">
-        <div class="cta-inner">
-          <div>
-            <h2>把普通标题，变成平台爆点</h2>
-            <p>适合内容创作者、自媒体运营、品牌营销和需要跨平台分发的内容团队。</p>
-          </div>
-          <a class="btn btn-primary" href="https://github.com/Tangyidan-byte/video-title-generator-skill" target="_blank" rel="noopener noreferrer">打开仓库 →</a>
-        </div>
-      </section>
-    </main>
-
-    <footer>© 2026 题力 Video Title Generator Skill. Built as a deployable static index.html.</footer>
+      <section class="output" aria-live="polite"><div class="output-shell" id="outputShell"><div class="output-head"><div><h2>生成结果</h2><p id="summary">已根据你的内容生成标题方案</p></div><div class="output-actions"><button class="mini-btn light" id="regenBtn" type="button">换一批</button><button class="mini-btn" id="copyAllBtn" type="button">复制全部</button></div></div><div class="insight" id="insight"></div><div class="results" id="results"></div></div></section>
+      <section class="sections"><div class="feature-grid"><article class="feature"><h3>支持上传素材</h3><p>脚本、文章、字幕、PDF、DOCX 和视频文件都能作为标题生成参考。</p></article><article class="feature"><h3>更多人群选项</h3><p>面向大学生、职场人、创业者、运营、宝妈、家长等不同人群生成不同钩子。</p></article><article class="feature"><h3>可继续升级</h3><p>当前是纯前端规则版，后续可以接转写、OCR 和大模型 API。</p></article></div></section>
+    </main><footer>© 2026 题力 Title Power. Same content, different ways to go viral.</footer>
   </div>
+  <script>
+    const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let uploadContext='';
+    if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+    const sample=`我想做一期观点视频：现在很多讲座让年轻人反感，并不是因为它完全没有道理，而是讲的都是大家已经知道的背景常识，比如AI冲击就业、考公变难、体制内缩编。但讲者往往用一种过来人的姿态审判学生，却不给具体解法。年轻人不是不懂趋势，而是不想再听没有解决方案的焦虑贩卖。`;
+    const stop=new Set('一个 一种 这个 那个 现在 很多 因为 不是 没有 但是 所以 如果 觉得 真的 他们 我们 你们 大家 进行 通过 以及 或者 已经 内容 视频 标题 文件 上传'.split(' '));
+    const platformRules={'小红书':{prefix:['我发现','真的别再','普通人一定要知道','看完才明白','建议收藏'],reason:'更适合用个人体验、避坑和共鸣表达，降低说教感。'},'抖音':{prefix:['为什么','别再说','这才是','真正离谱的是','一句话讲透'],reason:'更适合强钩子、短句和反转，让用户愿意停下来。'},'快手':{prefix:['说句实在话','别装了','普通人都懂','听我一句劝','这事真不复杂'],reason:'更适合直接、朴素、像身边人提醒的表达。'},'视频号':{prefix:['从这件事看','值得警惕的是','真正的问题是','一次争议背后','我们需要重新理解'],reason:'更适合克制、稳重、适合转发讨论的观点表达。'}};
+    const toneRules={'犀利观点型':['真正的问题不是{kw}，而是{pain}','别再把{kw}包装成过来人的经验','{aud}反感的，从来不是现实，而是说教','讲{kw}可以，但别只会制造焦虑'],'共鸣吐槽型':['我终于懂了，为什么{aud}不买账了','不是大家不懂{kw}，是真的听腻了','这种{kw}内容，谁听了不沉默','听完只想说：我们要的是解法，不是焦虑'],'理性分析型':['{kw}争议背后：真正失效的是表达方式','为什么{aud}不再相信这种{kw}叙事','比观点正确更重要的，是有没有具体解法','一次{kw}讨论，暴露了沟通失效的问题'],'干货避坑型':['做{kw}内容，千万别踩这个坑','想讲{kw}，先避开这3种说法','让{aud}愿意听的标题，不是焦虑而是解法','别再这样讲{kw}，很容易翻车'],'悬念反转型':['为什么他说得没错，却还是翻车了？','明明是常识，为什么大家反而更反感？','{aud}沉默的原因，可能和你想的不一样','真正让人不适的，其实不是{kw}本身']};
+    const goalWords={'提升点击':'更强钩子','引发评论':'更有争议点','适合转发':'更克制有观点','建立信任':'更真实可信','收藏复看':'更像方法论'};
+    function formatSize(bytes){if(bytes<1024)return bytes+'B';if(bytes<1048576)return(bytes/1024).toFixed(1)+'KB';return(bytes/1048576).toFixed(1)+'MB'}
+    function setStatus(html){$('#uploadStatus').innerHTML=html;$('#uploadStatus').classList.add('show')}
+    function appendContent(text,label){const box=$('#content');const block=`\n\n【${label}】\n${text}`.trim();box.value=box.value?box.value+'\n\n'+block:block;box.focus()}
+    async function handleFile(file){setStatus(`正在读取：${file.name}（${formatSize(file.size)}）...`);const name=file.name,lower=name.toLowerCase(),type=file.type||'未知类型';try{if(type.startsWith('video/')||/\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(name)){await readVideoMeta(file);return}if(/\.(txt|md|markdown|srt|vtt|csv|json)$/i.test(name)||type.startsWith('text/')){const text=await file.text();appendContent(text.slice(0,50000),`上传文件：${name}`);uploadContext=`已上传文本素材：${name}，大小 ${formatSize(file.size)}。`;setStatus(`已读取文本文件：${name}。内容已填入输入框。`);return}if(/\.pdf$/i.test(name)){if(!window.pdfjsLib)throw new Error('PDF 解析库未加载成功');const buffer=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buffer}).promise;let text='';const max=Math.min(pdf.numPages,20);for(let i=1;i<=max;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+'\n'}appendContent(text.slice(0,50000),`上传PDF：${name}`);uploadContext=`已上传 PDF：${name}，共 ${pdf.numPages} 页，已解析前 ${max} 页。`;setStatus(`已解析 PDF：${name}，共 ${pdf.numPages} 页，已读取前 ${max} 页文本。`);return}if(/\.docx$/i.test(name)){if(!window.mammoth)throw new Error('DOCX 解析库未加载成功');const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});appendContent(result.value.slice(0,50000),`上传DOCX：${name}`);uploadContext=`已上传 Word 文档：${name}。`;setStatus(`已解析 DOCX：${name}。内容已填入输入框。`);return}uploadContext=`已上传文件：${name}，类型 ${type}，大小 ${formatSize(file.size)}。`;setStatus(`已记录文件信息：${name}。该格式暂不能直接提取正文，请在输入框补充内容要点。`)}catch(err){setStatus(`读取失败：${err.message}。你仍可以把内容复制到输入框生成标题。`)}}
+    function readVideoMeta(file){return new Promise(resolve=>{const url=URL.createObjectURL(file),video=document.createElement('video');video.preload='metadata';video.onloadedmetadata=()=>{URL.revokeObjectURL(url);const dur=isFinite(video.duration)?`${Math.round(video.duration)} 秒`:'未知时长';uploadContext=`已上传视频素材：${file.name}，大小 ${formatSize(file.size)}，时长 ${dur}。纯前端暂不能识别视频语音/画面，请在输入框补充脚本、口播或内容要点。`;setStatus(`已读取视频：${file.name}，时长 ${dur}。请在输入框补充脚本或视频要点，标题会结合文件信息生成。`);if(!$('#content').value.trim())$('#content').value=`视频文件：${file.name}\n视频时长：${dur}\n请在这里补充视频主题、脚本、口播或内容要点。`;resolve()};video.onerror=()=>{URL.revokeObjectURL(url);uploadContext=`已上传视频素材：${file.name}，大小 ${formatSize(file.size)}。`;setStatus(`已上传视频：${file.name}。未能读取时长，请在输入框补充脚本或内容要点。`);resolve()};video.src=url})}
+    function pickKeywords(text){const clean=text.replace(/[\n\r\t，。！？、；：“”‘’（）《》【】]/g,' '),words=clean.match(/[\u4e00-\u9fa5]{2,8}|[A-Za-z]{2,}/g)||[],freq={};words.forEach(w=>{if(!stop.has(w)&&w.length>1)freq[w]=(freq[w]||0)+1});return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
+    function getChecked(selector){return $$(selector).filter(i=>i.checked).map(i=>i.value)}function fillTpl(tpl,d){return tpl.replaceAll('{kw}',d.kw).replaceAll('{aud}',d.aud).replaceAll('{pain}',d.pain)}function unique(arr){return[...new Set(arr)].filter(Boolean)}function getAudience(){const custom=$('#customAudience').value.trim();return custom||$('input[name="aud"]:checked').value}
+    function generate(){const text=($('#content').value.trim()+'\n'+uploadContext).trim();if(!text){alert('请先上传文件、粘贴内容，或点击“填入示例”。');$('#content').focus();return}const platforms=getChecked('#platforms input');if(!platforms.length){alert('请至少选择一个发布平台。');return}const aud=getAudience(),tone=$('#tone').value,goal=$('#goal').value,count=Math.max(3,Math.min(10,Number($('#count').value)||6)),kws=pickKeywords(text),kw=kws[0]||'这件事',pain=kws[1]?`只讲${kws[1]}却不给解法`:'只制造焦虑却不给解法',data={kw,aud,pain},base=toneRules[tone]||toneRules['犀利观点型'],all=[];platforms.forEach(p=>{const rule=platformRules[p],pool=[];base.forEach(t=>pool.push(fillTpl(t,data)));rule.prefix.forEach(pre=>{pool.push(`${pre}：${fillTpl(base[pool.length%base.length],data)}`);pool.push(`${pre}，${kw}最该讲的不是焦虑，是解法`)});pool.push(`${aud}不是不懂${kw}，是不想再听空话`);pool.push(`真正能打动${aud}的，从来不是${kw}焦虑`);unique(pool).slice(0,count).forEach((title,idx)=>all.push({platform:p,title,score:Math.max(86,98-idx*2-Math.floor(Math.random()*4)),reason:`${rule.reason}本条偏“${goalWords[goal]}”，适合${tone.replace('型','')}。`}))});render(all,{kw,kws,aud,tone,goal,platforms,count,hasUpload:!!uploadContext})}
+    function render(items,ctx){$('#outputShell').classList.add('show');$('#summary').textContent=`平台：${ctx.platforms.join(' / ')}｜人群：${ctx.aud}｜风格：${ctx.tone}`;$('#insight').innerHTML=`<b>内容识别：</b>核心关键词为「${ctx.kws.slice(0,4).join('、')||ctx.kw}」。${ctx.hasUpload?'已结合上传素材信息。':''}建议标题重点突出“冲突/痛点/解法”，避免只复述内容背景。`;$('#results').innerHTML=items.map(it=>`<article class="card"><div class="meta"><span class="platform-badge">${it.platform}</span><span class="score">推荐度 ${it.score}</span></div><p class="title-text">${escapeHtml(it.title)}</p><p class="reason">${it.reason}</p><button class="copy-btn" data-copy="${escapeAttr(it.title)}">复制标题</button></article>`).join('');$$('.copy-btn').forEach(btn=>btn.addEventListener('click',()=>copy(btn.dataset.copy,btn)));$('#outputShell').scrollIntoView({behavior:'smooth',block:'start'})}
+    function escapeHtml(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}function escapeAttr(s){return escapeHtml(s).replaceAll('\n',' ')}async function copy(text,btn){await navigator.clipboard.writeText(text);const old=btn.textContent;btn.textContent='已复制';setTimeout(()=>btn.textContent=old,1200)}
+    $('#fileInput').addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0])});['dragenter','dragover'].forEach(ev=>$('#uploadBox').addEventListener(ev,e=>{e.preventDefault();$('#uploadBox').classList.add('drag')}));['dragleave','drop'].forEach(ev=>$('#uploadBox').addEventListener(ev,e=>{e.preventDefault();$('#uploadBox').classList.remove('drag')}));$('#uploadBox').addEventListener('drop',e=>{if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});$('#sampleBtn').addEventListener('click',()=>{$('#content').value=sample;$('#content').focus()});$('#clearBtn').addEventListener('click',()=>{$('#content').value='';uploadContext='';$('#uploadStatus').classList.remove('show');$('#results').innerHTML='';$('#outputShell').classList.remove('show')});$('#applyAudienceBtn').addEventListener('click',()=>{$('#customAudience').focus()});$('#generateBtn').addEventListener('click',generate);$('#regenBtn').addEventListener('click',generate);$('#copyAllBtn').addEventListener('click',async()=>{const titles=$$('.title-text').map(x=>x.textContent).join('\n');if(titles)await navigator.clipboard.writeText(titles);$('#copyAllBtn').textContent='已复制全部';setTimeout(()=>$('#copyAllBtn').textContent='复制全部',1200)});
+  </script>
 </body>
 </html>
