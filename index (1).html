@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="题力：同样的内容，不同的爆法。为小红书、抖音、快手、视频号生成更适配平台调性的好标题。" />
+  <title>题力｜视频标题生成器 Skill</title>
+  <style>
+    :root {
+      --bg: #f6f0e7;
+      --ink: #111827;
+      --muted: #667085;
+      --line: rgba(17, 24, 39, 0.1);
+      --card: rgba(255, 255, 255, 0.78);
+      --purple: #4c1d95;
+      --purple-2: #6d28d9;
+      --blue: #1d4ed8;
+      --hot: #f43f5e;
+      --orange: #f59e0b;
+      --shadow: 0 30px 90px rgba(17, 24, 39, 0.14);
+      --max: 1180px;
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      line-height: 1.65;
+      background:
+        radial-gradient(circle at 4% 8%, rgba(244, 63, 94, .16), transparent 25%),
+        radial-gradient(circle at 88% 2%, rgba(76, 29, 149, .18), transparent 28%),
+        radial-gradient(circle at 52% 92%, rgba(245, 158, 11, .16), transparent 32%),
+        var(--bg);
+    }
+    a { color: inherit; text-decoration: none; }
+    .page { overflow: hidden; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 240, 231, .78);
+      backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: -.03em; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #111827, var(--purple-2));
+      box-shadow: 0 16px 35px rgba(76, 29, 149, .28);
+    }
+    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; margin-top: -3px; }
+    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 112px 28px 86px;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 72px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, .12);
+    }
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(48px, 7vw, 88px);
+      line-height: .96;
+      letter-spacing: -.075em;
+    }
+    .highlight {
+      display: inline-block;
+      padding: 0 .08em .04em;
+      color: #fff;
+      border-radius: .18em;
+      background: linear-gradient(135deg, #111827, #4c1d95 48%, #1d4ed8);
+      box-shadow: 0 20px 45px rgba(76, 29, 149, .24);
+      transform: rotate(-1deg);
+    }
+    .slogan {
+      margin: 26px 0 18px;
+      font-size: clamp(22px, 2.8vw, 34px);
+      line-height: 1.22;
+      letter-spacing: -.04em;
+      font-weight: 900;
+      color: var(--purple);
+    }
+    .hero-copy {
+      max-width: 640px;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .platform-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 34px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid var(--line);
+      color: #344054;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, .05);
+    }
+    .tag i { font-style: normal; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 50px;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      padding: 16px 28px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      box-shadow: 0 22px 48px rgba(76, 29, 149, .3);
+      font-size: 16px;
+    }
+    .btn-secondary {
+      padding: 14px 20px;
+      color: var(--purple);
+      border: 1px solid rgba(76, 29, 149, .22);
+      background: rgba(255, 255, 255, .5);
+      font-size: 15px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 660px;
+    }
+    .stat {
+      min-height: 116px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 45px rgba(17, 24, 39, .06);
+    }
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 10px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      font-size: 18px;
+    }
+    .stat strong { display: block; font-size: 22px; line-height: 1.15; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+    .demo-card {
+      position: relative;
+      padding: 18px;
+      border-radius: 36px;
+      background: rgba(17, 24, 39, .92);
+      box-shadow: var(--shadow);
+      transform: translateY(8px);
+    }
+    .demo-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 37px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(124,58,237,.6), rgba(29,78,216,.5));
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .demo-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 16px; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 800; }
+    .lights { display: flex; gap: 8px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; }
+    .dot:nth-child(2) { background: #f59e0b; }
+    .dot:nth-child(3) { background: #22c55e; }
+    .chat { display: grid; gap: 16px; }
+    .msg { padding: 18px 20px; border-radius: 22px; font-size: 16px; line-height: 1.55; }
+    .msg.user { margin-left: 64px; color: #fff; background: linear-gradient(135deg, #4c1d95, #1d4ed8); border-bottom-right-radius: 8px; }
+    .msg.bot { margin-right: 48px; color: #111827; background: #fff; border-bottom-left-radius: 8px; }
+    .choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .choice { padding: 8px 10px; border-radius: 999px; color: #4c1d95; background: #f3e8ff; font-size: 13px; font-weight: 900; }
+    .result-box {
+      margin-top: 4px;
+      padding: 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      border: 1px solid rgba(255,255,255,.12);
+      color: #fff;
+    }
+    .result-box b { display: block; margin-bottom: 8px; color: #fef3c7; }
+    .result-box p { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 900; letter-spacing: -.03em; }
+
+    .section { max-width: var(--max); margin: 0 auto; padding: 78px 28px; }
+    .section-head { max-width: 760px; margin-bottom: 34px; }
+    .kicker { margin-bottom: 10px; color: var(--purple); font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { margin: 0 0 14px; font-size: clamp(32px, 4.5vw, 54px); line-height: 1.08; letter-spacing: -.055em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 17px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .feature {
+      padding: 28px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.74);
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 55px rgba(17, 24, 39, .06);
+    }
+    .icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      font-size: 22px;
+    }
+    .feature h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.025em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .platforms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .platform {
+      min-height: 190px;
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border-radius: 28px;
+      color: #fff;
+      box-shadow: 0 26px 60px rgba(17, 24, 39, .14);
+    }
+    .platform::after { content: ""; position: absolute; right: -42px; bottom: -42px; width: 135px; height: 135px; border-radius: 50%; background: rgba(255,255,255,.16); }
+    .platform .mini { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; margin-bottom: 18px; border-radius: 16px; background: rgba(255,255,255,.18); font-size: 22px; }
+    .platform h3 { position: relative; margin: 0 0 8px; font-size: 24px; letter-spacing: -.03em; }
+    .platform p { position: relative; margin: 0; opacity: .9; font-size: 14px; }
+    .red { background: linear-gradient(135deg, #e11d48, #fb7185); }
+    .black { background: linear-gradient(135deg, #020617, #334155); }
+    .orange { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+    .blue { background: linear-gradient(135deg, #1d4ed8, #6d28d9); }
+
+    .workflow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
+    .step { padding: 24px 20px; border-radius: 24px; background: rgba(255,255,255,.74); border: 1px solid var(--line); }
+    .step::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; border-radius: 14px; color: #fff; background: linear-gradient(135deg, var(--purple), var(--blue)); font-weight: 900; }
+    .step h3 { margin: 0 0 7px; font-size: 17px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .code-card { border-radius: 30px; overflow: hidden; color: #e5e7eb; background: #0f172a; box-shadow: var(--shadow); }
+    .code-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 22px; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; font-weight: 800; }
+    pre { margin: 0; padding: 26px; overflow-x: auto; font-size: 14px; line-height: 1.7; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+    .cta { margin: 74px 28px 92px; }
+    .cta-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 52px;
+      border-radius: 38px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(96, 165, 250, .25), transparent 30%),
+        linear-gradient(135deg, #111827, #312e81 55%, #4c1d95);
+      box-shadow: var(--shadow);
+    }
+    .cta h2 { margin-bottom: 10px; }
+    .cta p { margin: 0; color: rgba(255,255,255,.76); max-width: 760px; }
+    footer { padding: 30px 28px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); font-size: 14px; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding-top: 72px; gap: 52px; }
+      .grid, .platforms, .workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cta-inner { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-inner, .hero, .section { padding-left: 18px; padding-right: 18px; }
+      .hero { padding-top: 58px; padding-bottom: 56px; }
+      h1 { font-size: clamp(44px, 14vw, 64px); }
+      .hero-copy { font-size: 16px; }
+      .hero-actions, .btn { width: 100%; }
+      .stats, .grid, .platforms, .workflow { grid-template-columns: 1fr; }
+      .msg.user, .msg.bot { margin-left: 0; margin-right: 0; }
+      .cta { margin-left: 18px; margin-right: 18px; }
+      .cta-inner { padding: 34px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="题力首页">
+          <span class="logo">题</span>
+          <span>题力<small>同样的内容，不同的爆法</small></span>
+        </a>
+        <div class="nav-links" aria-label="页面导航">
+          <a href="#features">功能</a>
+          <a href="#platforms">平台</a>
+          <a href="#workflow">流程</a>
+          <a href="#install">安装</a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Knot Skill · 视频标题生成器</div>
+          <h1>让好标题适配<span class="highlight">每个平台</span></h1>
+          <div class="slogan">同样的内容，不同的爆法</div>
+          <p class="hero-copy">题力会先用选项式对话明确平台、人群、目标和风格，再生成可发布、可筛选、可 A/B 测试的标题方案。</p>
+          <div class="platform-tags" aria-label="支持平台">
+            <span class="tag"><i>📕</i>小红书</span>
+            <span class="tag"><i>🎬</i>抖音</span>
+            <span class="tag"><i>🔥</i>快手</span>
+            <span class="tag"><i>💬</i>视频号</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">立即安装 →</a>
+            <a class="btn btn-secondary" href="https://github.com/Tangyidan-byte/video-title-generator-skill" target="_blank" rel="noopener noreferrer">查看 GitHub</a>
+          </div>
+          <div class="stats" aria-label="核心能力">
+            <div class="stat"><div class="stat-icon">▦</div><strong>4+ 平台</strong><span>按平台调性生成标题</span></div>
+            <div class="stat"><div class="stat-icon">💬</div><strong>多轮对话</strong><span>用选项快速收敛需求</span></div>
+            <div class="stat"><div class="stat-icon">A/B</div><strong>测试分组</strong><span>多方向标题对比验证</span></div>
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="题力对话演示">
+          <div class="demo-top">
+            <div class="lights"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <span>题力 Demo</span>
+          </div>
+          <div class="chat">
+            <div class="msg user">给这段脚本起标题。</div>
+            <div class="msg bot">先选发布平台：<div class="choice-row"><span class="choice">小红书</span><span class="choice">抖音</span><span class="choice">视频号</span></div></div>
+            <div class="msg user">抖音 + 大学生 + 犀利一点。</div>
+            <div class="result-box"><b>推荐标题</b><p>学生想听解法，不是听成功人士说教</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <div class="kicker">Features</div>
+          <h2>不只是取标题，而是标题策划工作流</h2>
+          <p>题力先拆解内容，再收敛需求，最后按平台、人群和传播目标生成不同爆法。</p>
+        </div>
+        <div class="grid">
+          <article class="feature"><div class="icon">💬</div><h3>选项式多轮对话</h3><p>平台、人群、目标不清楚时，先给编号选项，让用户快速选择。</p></article>
+          <article class="feature"><div class="icon">🎯</div><h3>人群定向标题</h3><p>同一内容面向大学生、职场人、管理者、创作者时，标题钩子完全不同。</p></article>
+          <article class="feature"><div class="icon">🧪</div><h3>A/B 测试分组</h3><p>输出高冲突、共鸣、观点、理性分析等标题组，方便真实发布测试。</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="platforms">
+        <div class="section-head">
+          <div class="kicker">Platforms</div>
+          <h2>不同平台，不同爆法</h2>
+          <p>同一个内容点，在不同平台需要不同语言、不同钩子和不同情绪强度。</p>
+        </div>
+        <div class="platforms">
+          <div class="platform red"><div class="mini">📕</div><h3>小红书</h3><p>真实体验、建议收藏、避坑、种草、个人感。</p></div>
+          <div class="platform black"><div class="mini">🎬</div><h3>抖音</h3><p>强钩子、强冲突、短平快、停留理由。</p></div>
+          <div class="platform orange"><div class="mini">🔥</div><h3>快手</h3><p>真实接地气、过来人经验、信任感。</p></div>
+          <div class="platform blue"><div class="mini">💬</div><h3>视频号</h3><p>专业克制、观点洞察、适合转发讨论。</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="workflow">
+        <div class="section-head">
+          <div class="kicker">Workflow</div>
+          <h2>从内容到标题的 5 步</h2>
+          <p>让 AI 像标题策划顾问一样先判断方向，再开始批量生成。</p>
+        </div>
+        <div class="workflow">
+          <div class="step"><h3>识别材料</h3><p>读取 idea、脚本、文章、大纲或视频初稿。</p></div>
+          <div class="step"><h3>提炼资产</h3><p>抽取主题、卖点、情绪钩子和事实边界。</p></div>
+          <div class="step"><h3>明确需求</h3><p>通过选项确认平台、人群、目标和风格。</p></div>
+          <div class="step"><h3>生成标题</h3><p>按平台和人群输出多组候选标题。</p></div>
+          <div class="step"><h3>筛选迭代</h3><p>推荐最优标题，并继续给出改写选项。</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="section-head">
+          <div class="kicker">Install</div>
+          <h2>安装到 Knot Agent</h2>
+          <p>将仓库内容放到 Agent 的 skills 目录，即可在对话中触发使用。</p>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span>Terminal</span><span>GitHub Pages / 静态部署兼容</span></div>
+          <pre><code>git clone https://github.com/Tangyidan-byte/video-title-generator-skill.git .agent/skills/video-title-generator
+
+# 使用示例
+# 使用题力，帮我给这段视频脚本生成小红书标题。
+# 帮我根据这篇文章生成适合抖音和视频号的标题。</code></pre>
+        </div>
+      </section>
+
+      <section class="cta" aria-label="行动召唤">
+        <div class="cta-inner">
+          <div>
+            <h2>把普通标题，变成平台爆点</h2>
+            <p>适合内容创作者、自媒体运营、品牌营销和需要跨平台分发的内容团队。</p>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/Tangyidan-byte/video-title-generator-skill" target="_blank" rel="noopener noreferrer">打开仓库 →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2026 题力 Video Title Generator Skill. Built as a deployable static index.html.</footer>
+  </div>
+</body>
+</html>
